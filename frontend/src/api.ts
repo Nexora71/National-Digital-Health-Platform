@@ -9,7 +9,8 @@ import type {
   AccessLog
 } from './types';
 
-const API_BASE = '/api';
+export const BACKEND_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+const API_BASE = `${BACKEND_BASE_URL}/api`;
 
 export const api = {
   // Facilities
@@ -89,7 +90,7 @@ export const api = {
 
   // FHIR R4 Interoperability
   getFhirBundle: async (patientId: string): Promise<any> => {
-    const res = await axios.get(`/fhir/r4/Patient/${patientId}/$everything`);
+    const res = await axios.get(`${BACKEND_BASE_URL}/fhir/r4/Patient/${patientId}/$everything`);
     return res.data;
   }
 };

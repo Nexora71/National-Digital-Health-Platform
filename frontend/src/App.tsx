@@ -29,7 +29,7 @@ import {
   CreditCard,
   LineChart
 } from 'lucide-react';
-import { api } from './api';
+import { api, BACKEND_BASE_URL } from './api';
 import type { DigitalHealthCard, MedicalTimelineItem, Hospital, ConsentRecord, AccessLog } from './types';
 import { HealthCardView } from './components/HealthCardView';
 import { DoctorWorkstation } from './components/DoctorWorkstation';
@@ -660,7 +660,7 @@ export const App: React.FC = () => {
             {backendOnline ? (
               <div className="flex items-center gap-1.5 text-emerald-400 font-medium">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                {isSidebarOpen && <span className="text-[10px] text-slate-300">Backend Live (Port 8081)</span>}
+                {isSidebarOpen && <span className="text-[10px] text-slate-300">Backend Live</span>}
               </div>
             ) : (
               <div className="flex items-center gap-1.5 text-red-400 font-medium">
@@ -882,11 +882,11 @@ export const App: React.FC = () => {
             <footer className="pt-8 pb-4 text-xs text-slate-500 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
               <p>© 2026 Directorate General of Health Services (DGHS) — National Digital Health Card System.</p>
               <div className="flex items-center gap-4 text-[11px]">
-                <a href="http://localhost:8081/swagger-ui.html" target="_blank" rel="noreferrer" className="text-emerald-600 hover:text-emerald-700 font-medium inline-flex items-center gap-1 hover:underline">
+                <a href={`${BACKEND_BASE_URL}/swagger-ui.html`} target="_blank" rel="noreferrer" className="text-emerald-600 hover:text-emerald-700 font-medium inline-flex items-center gap-1 hover:underline">
                   Swagger OpenAPI Docs <ExternalLink className="w-3 h-3" />
                 </a>
                 <span>•</span>
-                <a href="http://localhost:8081/h2-console" target="_blank" rel="noreferrer" className="text-emerald-600 hover:text-emerald-700 font-medium inline-flex items-center gap-1 hover:underline">
+                <a href={`${BACKEND_BASE_URL}/h2-console`} target="_blank" rel="noreferrer" className="text-emerald-600 hover:text-emerald-700 font-medium inline-flex items-center gap-1 hover:underline">
                   H2 Database Console <ExternalLink className="w-3 h-3" />
                 </a>
               </div>

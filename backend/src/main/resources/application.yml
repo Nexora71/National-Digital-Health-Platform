@@ -2,7 +2,7 @@ spring:
   application:
     name: national-digital-health-card
   profiles:
-    active: dev
+    active: ${SPRING_PROFILES_ACTIVE:dev}
   jpa:
     open-in-view: false
     show-sql: false
@@ -12,6 +12,15 @@ spring:
 
 server:
   port: ${PORT:8081}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
 
 # Security & JWT Configuration
 app:
@@ -51,15 +60,15 @@ spring:
     database-platform: org.hibernate.dialect.H2Dialect
 
 ---
-# Prod / Docker Profile (PostgreSQL)
+# Prod / Docker / Railway Profile (PostgreSQL)
 spring:
   config:
     activate:
       on-profile: postgres
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/healthcard_db}
-    username: ${SPRING_DATASOURCE_USERNAME:postgres}
-    password: ${SPRING_DATASOURCE_PASSWORD:postgres}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${PGHOST:localhost}:${PGPORT:5432}/${PGDATABASE:healthcard_db}}
+    username: ${SPRING_DATASOURCE_USERNAME:${PGUSER:postgres}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${PGPASSWORD:postgres}}
     driverClassName: org.postgresql.Driver
   jpa:
     hibernate:

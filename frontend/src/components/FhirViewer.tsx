@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { FileCode2, Copy, Check, ExternalLink, RefreshCw } from 'lucide-react';
-import { api } from '../api';
+import { api, BACKEND_BASE_URL } from '../api';
 import type { DigitalHealthCard } from '../types';
 
 interface FhirViewerProps {
@@ -78,7 +78,7 @@ export const FhirViewer: React.FC<FhirViewerProps> = ({ currentCard }) => {
             {copied ? 'Copied JSON' : 'Copy FHIR JSON'}
           </button>
           <a
-            href={`/fhir/r4/Patient/${currentCard.patientId}/$everything`}
+            href={`${BACKEND_BASE_URL}/fhir/r4/Patient/${currentCard.patientId}/$everything`}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-lg transition border border-emerald-200"
