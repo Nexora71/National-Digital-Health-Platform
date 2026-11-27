@@ -1,6 +1,7 @@
 package com.dghs.healthcard.service;
 
 import com.dghs.healthcard.domain.*;
+import com.dghs.healthcard.dto.PatientEhrProfileDto;
 import com.dghs.healthcard.repository.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -18,18 +19,21 @@ public class FhirService {
     private final ConditionRepository conditionRepository;
     private final MedicationRepository medicationRepository;
     private final DiagnosticReportRepository diagnosticReportRepository;
+    private final PatientService patientService;
 
     private final ObjectMapper objectMapper = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
 
     public FhirService(PatientRepository patientRepository, HealthIdentifierRepository healthIdentifierRepository,
                        EncounterRepository encounterRepository, ConditionRepository conditionRepository,
-                       MedicationRepository medicationRepository, DiagnosticReportRepository diagnosticReportRepository) {
+                       MedicationRepository medicationRepository, DiagnosticReportRepository diagnosticReportRepository,
+                       PatientService patientService) {
         this.patientRepository = patientRepository;
         this.healthIdentifierRepository = healthIdentifierRepository;
         this.encounterRepository = encounterRepository;
         this.conditionRepository = conditionRepository;
         this.medicationRepository = medicationRepository;
         this.diagnosticReportRepository = diagnosticReportRepository;
+        this.patientService = patientService;
     }
 
     public String getPatientAsFhirJson(UUID patientId) {
@@ -60,6 +64,26 @@ public class FhirService {
             List<Map<String, Object>> entries = new ArrayList<>();
 
             entries.add(wrapEntry(buildPatientResource(p, hid)));
+
+            // Emit longitudinal AllergyIntolerance, Immunization & Vital Signs Observation resources
+            PatientEhrProfileDto profile = patientService.getPatientProfile(patientId);
+            if (profile.getAllergies() != null) {
+                for (PatientEhrProfileDto.AllergyItem allergy : profile.getAllergies()) {
+                    if (allergy.isHasAllergy()) {
+                        entries.add(wrapEntry(buildAllergyResource(allergy, p)));
+                    }
+                }
+            }
+            if (profile.getImmunizations() != null) {
+                for (PatientEhrProfileDto.ImmunizationItem imm : profile.getImmunizations()) {
+                    if (imm.isTaken()) {
+                        entries.add(wrapEntry(buildImmunizationResource(imm, p)));
+                    }
+                }
+            }
+            if (profile.getLatestVitals() != null) {
+                entries.addAll(buildVitalObservations(profile.getLatestVitals(), p).stream().map(this::wrapEntry).toList());
+            }
 
             List<Encounter> encounters = encounterRepository.findByPatientIdOrderByVisitDateDesc(patientId);
             for (Encounter enc : encounters) {
@@ -130,12 +154,86 @@ public class FhirService {
             map.put("birthDate", p.getDateOfBirth().toString());
         }
         if (p.getPhone() != null) {
-            map.put("telecom", List.of(Map.of("system", "phone", "value", p.getPhone())));
+            List<Map<String, String>> telecom = new ArrayList<>();
+            telecom.add(Map.of("system", "phone", "value", p.getPhone()));
+            if (p.getEmail() != null && !p.getEmail().isBlank()) {
+                telecom.add(Map.of("system", "email", "value", p.getEmail()));
+            }
+            map.put("telecom", telecom);
         }
         if (p.getAddress() != null) {
-            map.put("address", List.of(Map.of("text", p.getAddress())));
+            Map<String, Object> addr = new LinkedHashMap<>();
+            addr.put("text", p.getAddress());
+            if (p.getDistrict() != null) addr.put("district", p.getDistrict());
+            if (p.getDivision() != null) addr.put("state", p.getDivision());
+            addr.put("country", "BD");
+            map.put("address", List.of(addr));
         }
 
+        return map;
+    }
+
+    private Map<String, Object> buildAllergyResource(PatientEhrProfileDto.AllergyItem allergy, Patient p) {
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("resourceType", "AllergyIntolerance");
+        map.put("id", UUID.randomUUID().toString());
+        map.put("clinicalStatus", Map.of(
+                "coding", List.of(Map.of("system", "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical", "code", "active"))
+        ));
+        map.put("code", Map.of("text", allergy.getCategory() + ": " + allergy.getSubstanceAndReaction()));
+        map.put("patient", Map.of("reference", "Patient/" + p.getId()));
+        return map;
+    }
+
+    private Map<String, Object> buildImmunizationResource(PatientEhrProfileDto.ImmunizationItem imm, Patient p) {
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("resourceType", "Immunization");
+        map.put("id", UUID.randomUUID().toString());
+        map.put("status", "completed");
+        map.put("vaccineCode", Map.of("text", imm.getVaccineName()));
+        map.put("patient", Map.of("reference", "Patient/" + p.getId()));
+        if (imm.getDateOrYear() != null && !imm.getDateOrYear().isBlank()) {
+            map.put("occurrenceString", imm.getDateOrYear());
+        }
+        return map;
+    }
+
+    private List<Map<String, Object>> buildVitalObservations(PatientEhrProfileDto.VitalSignsDto v, Patient p) {
+        List<Map<String, Object>> obs = new ArrayList<>();
+        if (v.getBloodPressureSystolic() != null && v.getBloodPressureDiastolic() != null) {
+            obs.add(vitalObs("85354-9", "Blood pressure panel",
+                    v.getBloodPressureSystolic() + "/" + v.getBloodPressureDiastolic() + " mmHg", p));
+        }
+        if (v.getTemperature() != null) {
+            obs.add(vitalObs("8310-5", "Body temperature",
+                    v.getTemperature() + " " + (v.getTemperatureUnit() != null ? v.getTemperatureUnit() : "°F"), p));
+        }
+        if (v.getPulseRate() != null) {
+            obs.add(vitalObs("8867-4", "Heart rate", v.getPulseRate() + " /min", p));
+        }
+        if (v.getSpo2() != null) {
+            obs.add(vitalObs("2708-6", "Oxygen saturation in Arterial blood", v.getSpo2() + " %", p));
+        }
+        if (v.getBmi() != null) {
+            obs.add(vitalObs("39156-5", "Body mass index (BMI)", v.getBmi() + " kg/m2", p));
+        }
+        return obs;
+    }
+
+    private Map<String, Object> vitalObs(String loincCode, String display, String valueText, Patient p) {
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("resourceType", "Observation");
+        map.put("id", UUID.randomUUID().toString());
+        map.put("status", "final");
+        map.put("category", List.of(Map.of(
+                "coding", List.of(Map.of("system", "http://terminology.hl7.org/CodeSystem/observation-category", "code", "vital-signs"))
+        )));
+        map.put("code", Map.of(
+                "coding", List.of(Map.of("system", "http://loinc.org", "code", loincCode, "display", display)),
+                "text", display
+        ));
+        map.put("subject", Map.of("reference", "Patient/" + p.getId()));
+        map.put("valueString", valueText);
         return map;
     }
 
@@ -190,7 +288,7 @@ public class FhirService {
                 "text", med.getMedicationName() + " " + (med.getDosage() != null ? med.getDosage() : "")
         ));
         map.put("dosageInstruction", List.of(Map.of(
-                "text", String.format("%s for %s (%s)", 
+                "text", String.format("%s for %s (%s)",
                         med.getFrequency() != null ? med.getFrequency() : "As directed",
                         med.getDuration() != null ? med.getDuration() : "Ongoing",
                         med.getInstructions() != null ? med.getInstructions() : "Take with water")

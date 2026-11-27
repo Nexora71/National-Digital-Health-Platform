@@ -16,6 +16,28 @@ public class DigitalHealthCardDto {
     private String qrCodeContent;
     private String status;
 
+    // Extended Step 1 & Step 11 info for rich Health Card & Dashboard view
+    private String phone;
+    private String address;
+    private String fatherName;
+    private String motherName;
+    private String spouseName;
+    private String maritalStatus;
+    private String email;
+    private String occupation;
+    private String educationLevel;
+    private String religion;
+    private String permanentAddress;
+    private String villageOrMohalla;
+    private String unionOrWard;
+    private String upazilaOrThana;
+    private String district;
+    private String division;
+    private String registrationNumber;
+    private String dataEnteredBy;
+    private String verifiedBy;
+    private Boolean anonymizedResearchConsent;
+
     public DigitalHealthCardDto() {}
 
     public DigitalHealthCardDto(UUID patientId, String healthId, String fullName, LocalDate dateOfBirth,
@@ -87,4 +109,44 @@ public class DigitalHealthCardDto {
     public void setQrCodeContent(String qrCodeContent) { this.qrCodeContent = qrCodeContent; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+    public String getPhone() { return phone; }
+    public void setPhone(String phone) { this.phone = phone; }
+    public String getAddress() { return address; }
+    public void setAddress(String address) { this.address = address; }
+    public String getFatherName() { return fatherName; }
+    public void setFatherName(String fatherName) { this.fatherName = fatherName; }
+    public String getMotherName() { return motherName; }
+    public void setMotherName(String motherName) { this.motherName = motherName; }
+    public String getSpouseName() { return spouseName; }
+    public void setSpouseName(String spouseName) { this.spouseName = spouseName; }
+    public String getMaritalStatus() { return maritalStatus; }
+    public void setMaritalStatus(String maritalStatus) { this.maritalStatus = maritalStatus; }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+    public String getOccupation() { return occupation; }
+    public void setOccupation(String occupation) { this.occupation = occupation; }
+    public String getEducationLevel() { return educationLevel; }
+    public void setEducationLevel(String educationLevel) { this.educationLevel = educationLevel; }
+    public String getReligion() { return religion; }
+    public void setReligion(String religion) { this.religion = religion; }
+    public String getPermanentAddress() { return permanentAddress; }
+    public void setPermanentAddress(String permanentAddress) { this.permanentAddress = permanentAddress; }
+    public String getVillageOrMohalla() { return villageOrMohalla; }
+    public void setVillageOrMohalla(String villageOrMohalla) { this.villageOrMohalla = villageOrMohalla; }
+    public String getUnionOrWard() { return unionOrWard; }
+    public void setUnionOrWard(String unionOrWard) { this.unionOrWard = unionOrWard; }
+    public String getUpazilaOrThana() { return upazilaOrThana; }
+    public void setUpazilaOrThana(String upazilaOrThana) { this.upazilaOrThana = upazilaOrThana; }
+    public String getDistrict() { return district; }
+    public void setDistrict(String district) { this.district = district; }
+    public String getDivision() { return division; }
+    public void setDivision(String division) { this.division = division; }
+    public String getRegistrationNumber() { return registrationNumber; }
+    public void setRegistrationNumber(String registrationNumber) { this.registrationNumber = registrationNumber; }
+    public String getDataEnteredBy() { return dataEnteredBy; }
+    public void setDataEnteredBy(String dataEnteredBy) { this.dataEnteredBy = dataEnteredBy; }
+    public String getVerifiedBy() { return verifiedBy; }
+    public void setVerifiedBy(String verifiedBy) { this.verifiedBy = verifiedBy; }
+    public Boolean getAnonymizedResearchConsent() { return anonymizedResearchConsent; }
+    public void setAnonymizedResearchConsent(Boolean anonymizedResearchConsent) { this.anonymizedResearchConsent = anonymizedResearchConsent; }
 }

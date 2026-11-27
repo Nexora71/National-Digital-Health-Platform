@@ -6,7 +6,8 @@ import type {
   Doctor,
   ConsentRecord,
   DuplicateCheckResponse,
-  AccessLog
+  AccessLog,
+  PatientEhrProfile
 } from './types';
 
 export const BACKEND_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
@@ -27,7 +28,11 @@ export const api = {
     return res.data.data;
   },
 
-  // Patients & Health Cards
+  // Patients, Health Cards & Longitudinal EHR Profile
+  getAllCards: async (): Promise<DigitalHealthCard[]> => {
+    const res = await axios.get(`${API_BASE}/patients/cards`);
+    return res.data.data;
+  },
   getCardByHealthId: async (healthId: string): Promise<DigitalHealthCard> => {
     const res = await axios.get(`${API_BASE}/patients/card/by-health-id/${encodeURIComponent(healthId)}`);
     return res.data.data;
@@ -38,6 +43,15 @@ export const api = {
   },
   registerPatient: async (data: any): Promise<DigitalHealthCard> => {
     const res = await axios.post(`${API_BASE}/patients/register`, data);
+    return res.data.data;
+  },
+  getPatientProfile: async (patientId: string): Promise<PatientEhrProfile> => {
+    const res = await axios.get(`${API_BASE}/patients/${patientId}/profile`);
+    return res.data.data;
+  },
+  updatePatientProfile: async (patientId: string, profile: PatientEhrProfile, actorName?: string): Promise<PatientEhrProfile> => {
+    const params = actorName ? `?actorName=${encodeURIComponent(actorName)}` : '';
+    const res = await axios.put(`${API_BASE}/patients/${patientId}/profile${params}`, profile);
     return res.data.data;
   },
 
